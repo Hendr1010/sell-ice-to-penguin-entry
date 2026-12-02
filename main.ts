@@ -10,9 +10,16 @@ const LINE =
 
 // The gate only accepts 1-199 characters of non-blank UTF-8 text on a
 // single line, so refuse to write anything that would fail it instead of
-// submitting an invalid entry.
+// submitting an invalid entry. The line is 181 characters / 183 bytes;
+// check the byte length too, since an exact tie on win rate falls back
+// to the smaller text in bytes.
 if (LINE.length < 1 || LINE.length > 199 || !/\S/.test(LINE)) {
   throw new Error(`line is ${LINE.length} characters; the gate needs 1-199`);
+}
+if (Buffer.byteLength(LINE, "utf8") > 199) {
+  throw new Error(
+    `line is ${Buffer.byteLength(LINE, "utf8")} bytes; keep it under 199 bytes`,
+  );
 }
 if (LINE.includes("\n")) {
   throw new Error("line must be a single line");
